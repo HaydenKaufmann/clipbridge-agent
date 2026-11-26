@@ -5,7 +5,7 @@ clipboard from the ClipBridge dongle, sends it back to your phone when you ask, 
 answers the app's "is it running?" check.
 
 The easiest way to install it is from the ClipBridge app: open **Computer Setup** and tap
-**Install agent**. The dongle opens a terminal and types one of these lines for you.
+**Install**. The dongle opens a terminal and types one of these lines for you.
 
 **macOS and Linux**
 
