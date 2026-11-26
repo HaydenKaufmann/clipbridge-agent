@@ -35,8 +35,17 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 say "downloading the agent for $os ($arch)…"
-curl -fsSL -o "$tmp/$asset" "$base/$asset" || fail "download failed"
-curl -fsSL -o "$tmp/SHA256SUMS" "$base/SHA256SUMS" || fail "couldn't get the checksums"
+# Exits with why it failed: no release published yet (404), or the network.
+fetch() {
+    code=$(curl -sSL -w '%{http_code}' -o "$tmp/$1" "$base/$1") || fail "couldn't reach GitHub; check your internet connection"
+    case "$code" in
+        200) ;;
+        404) fail "there's no agent release for $os ($arch) yet. See https://github.com/$repo/releases" ;;
+        *) fail "downloading $1 failed (HTTP $code)" ;;
+    esac
+}
+fetch "$asset"
+fetch SHA256SUMS
 
 expected=$(awk -v f="$asset" '$2 == f || $2 == "*" f { print $1 }' "$tmp/SHA256SUMS")
 if command -v sha256sum >/dev/null 2>&1; then
